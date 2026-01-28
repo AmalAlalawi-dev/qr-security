@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Security Alert</title>
+
+<style>
+  body {
+    margin: 0;
+    overflow: hidden;
+    font-family: monospace;
+  }
+
+  /* ===== صفحة التهكير ===== */
+  #hack {
+    position: fixed;
+    inset: 0;
+    background: black;
+    color: #00ff00;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+  }
+
+  canvas {
+    position: absolute;
+    inset: 0;
+  }
+
+  .hack-text {
+    z-index: 1;
+    text-align: center;
+    font-size: 1.2rem;
+  }
+
+  .warning {
+    color: red;
+    font-size: 1.4rem;
+    margin-bottom: 10px;
+  }
+
+  /* ===== صفحة التوعية ===== */
+  #safe {
+    display: none;
+    min-height: 100vh;
+    background: #020617;
+    color: #f8fafc;
+    padding: 30px;
+    text-align: right;
+  }
+
+  #safe h1 {
+    color: #ef4444;
+    margin-bottom: 15px;
+  }
+
+  #safe h2 {
+    color: #22c55e;
+    margin-top: 25px;
+  }
+
+  #safe p {
+    line-height: 1.8;
+    margin-bottom: 15px;
+  }
+
+  #safe ul {
+    padding-right: 20px;
+    line-height: 1.9;
+  }
+
+  .footer {
+    margin-top: 20px;
+    font-size: 0.9rem;
+    color: #94a3b8;
+  }
+</style>
+</head>
+
+<body>
+
+<!-- ===== صوت التهكير ===== -->
+<audio id="hackSound" src="typing.mp3" preload="auto"></audio>
+
+<!-- ===== صفحة التهكير ===== -->
+<div id="hack">
+  <canvas id="matrix"></canvas>
+
+  <div class="hack-text">
+    <div class="warning">⚠️ WARNING</div>
+    <div>Accessing device...</div>
+    <div>Injecting code...</div>
+    <div>Collecting data...</div>
+  </div>
+</div>
+
+<!-- ===== صفحة التوعية ===== -->
+<div id="safe">
+  <h1>❌ انتبه</h1>
+
+  <p>
+    هذا مجرد تمثيل توعوي.<br>
+    جهازك غير مخترق.
+  </p>
+
+  <p>
+    لكن مو كل مرة تسلّم.<br>
+    المرة الجاية ممكن يكون الموقع فعليًا خبيث.
+  </p>
+
+  <p>
+    الخطر مو في QR Code نفسه،<br>
+    الخطر في الرابط اللي يفتح بعد المسح.
+  </p>
+
+  <h2>كيف تعرف إن QR ممكن يكون خطير؟</h2>
+  <ul>
+    <li>🚩 الرابط طويل أو يشبه موقع معروف</li>
+    <li>🚩 يطلب تسجيل دخول بدون سبب</li>
+    <li>🚩 يطلب تحميل ملف أو تطبيق</li>
+    <li>🚩 يطلب صلاحيات غير منطقية</li>
+    <li>🚩 QR في مكان مجهول أو مشبوه</li>
+  </ul>
+
+  <p><strong>🔐 كن حذرًا… مو كل QR Code يستاهل ثقتك.</strong></p>
+
+  <div class="footer">
+عمل الطالبتين\ امل العلوي-ليان الجهني  </div>
+</div>
+
+<script>
+  /* ===== Matrix Effect ===== */
+  const canvas = document.getElementById("matrix");
+  const ctx = canvas.getContext("2d");
+
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+
+  const letters = "01";
+  const fontSize = 16;
+  const columns = canvas.width / fontSize;
+  const drops = [];
+
+  for (let x = 0; x < columns; x++) {
+    drops[x] = 1;
+  }
+
+  function drawMatrix() {
+    ctx.fillStyle = "rgba(0, 0, 0, 0.05)";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    ctx.fillStyle = "#00ff00";
+    ctx.font = fontSize + "px monospace";
+
+    for (let i = 0; i < drops.length; i++) {
+      const text = letters.charAt(Math.floor(Math.random() * letters.length));
+      ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+
+      if (drops[i] * fontSize > canvas.height && Math.random() > 0.95) {
+        drops[i] = 0;
+      }
+      drops[i]++;
+    }
+  }
+
+  setInterval(drawMatrix, 50);
+
+  /* ===== الصوت (أول 5 ثواني فقط) ===== */
+  const sound = document.getElementById("hackSound");
+  let soundPlayed = false;
+
+  function playSoundOnce() {
+    if (!soundPlayed) {
+      sound.play().catch(() => {});
+      soundPlayed = true;
+
+      setTimeout(() => {
+        sound.pause();
+        sound.currentTime = 0;
+      }, 5000);
+    }
+  }
+
+  document.addEventListener("click", playSoundOnce);
+  document.addEventListener("touchstart", playSoundOnce);
+
+  /* ===== الانتقال للتوعية بعد 4 ثواني ===== */
+  setTimeout(() => {
+    document.getElementById("hack").style.display = "none";
+    document.getElementById("safe").style.display = "block";
+  }, 4000);
+</script>
+
+</body>
+</html>
